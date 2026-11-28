@@ -21,7 +21,7 @@
 | :---: | :--- | :--- | :--- |
 | <img src="assets/foto_estudiante_1.png" width="110"/> | **Leydy Peñates** | Ingeniería Industrial – Universidad de Antioquia | Estudiante con interés en la organización y el trabajo en equipo. Me gusta planificar, aportar ideas y participar en el desarrollo de proyectos. Me considero una persona responsable, comunicativa y comprometida con las actividades que realizo.
 | <img src="assets/foto_estudiante_2.png" width="110"/> | **Katherine Jaramillo Florez** | Ingeniería Industrial – Universidad de Antioquia | Estudiante con facilidad para analizar situaciones, buscar soluciones y aportar ideas. Tengo interés en la programación, la tecnología y el diseño de herramientas digitales. Me gusta aprender cosas nuevas, trabajar en equipo y prestar atención a los detalles en cada actividad.
-| <img src="assets/foto_estudiante_3.png" width="110"/> | **Yuliana Giraldo** | Ingeniería Industrial – Universidad de Antioquia |Estudiante interesada en aprender y adquirir nuevos conocimientos. Me gusta investigar, analizar información y encontrar soluciones a diferentes problemas. Soy una persona comprometida, me adapto fácilmente a los cambios y me gusta aportar al trabajo en equipo para cumplir los objetivos propuestos.
+
 
 ## 🚀 Instalación y Ejecución
 
