@@ -1,41 +1,109 @@
 import streamlit as st
+
 from src.data import cargar_datos, filtrar
 
-st.title("🔎 Explorar canciones")
+
+# ---------------------------------
+# CARGA DE DATOS
+# ---------------------------------
+
 df = cargar_datos()
 
-# --- Filtros en la barra lateral ---
-st.sidebar.header("Filtros")
-generos = st.sidebar.multiselect("Género", sorted(df["genero"].unique()))
+
+# ---------------------------------
+# ENCABEZADO Y FILTROS LATERALES
+# ---------------------------------
+
+st.title("🔎 Explorar canciones")
+st.caption("Filtra el catálogo por género, rango de años o búsqueda por título y artista.")
+
+st.sidebar.header("🎛️ Filtros")
+
+generos_disponibles = sorted(df["genero"].dropna().unique())
+generos = st.sidebar.multiselect("Género", generos_disponibles)
+
 anio_min, anio_max = int(df["anio"].min()), int(df["anio"].max())
-rango = st.sidebar.slider("Años", anio_min, anio_max, (anio_min, anio_max))
-texto = st.sidebar.text_input("Buscar título o artista")
+if anio_min < anio_max:
+    rango = st.sidebar.slider("Años", anio_min, anio_max, (anio_min, anio_max))
+else:
+    rango = (anio_min, anio_max)
+    st.sidebar.caption(f"Año disponible: {anio_min}")
+
+texto = st.sidebar.text_input(
+    "Buscar título o artista",
+    placeholder="Ej. Bowie o Rock",
+)
+
+if st.sidebar.button("Limpiar filtros", use_container_width=True):
+    st.rerun()
+
+
+# ---------------------------------
+# APLICAR FILTROS Y RESUMEN
+# ---------------------------------
 
 res = filtrar(df, generos, rango, texto)
-st.write(f"**{len(res)}** canciones encontradas")
+
+m1, m2, m3 = st.columns(3)
+with m1:
+    with st.container(border=True):
+        st.metric("🎵 Canciones encontradas", len(res))
+with m2:
+    with st.container(border=True):
+        artistas_unicos = res["artista"].nunique() if not res.empty else 0
+        st.metric("🎤 Artistas", artistas_unicos)
+with m3:
+    with st.container(border=True):
+        generos_unicos = res["genero"].nunique() if not res.empty else 0
+        st.metric("🎧 Géneros", generos_unicos)
+
+st.divider()
+
+
+# ---------------------------------
+# PESTAÑAS: TABLA Y GRÁFICOS
+# ---------------------------------
 
 tab1, tab2 = st.tabs(["📋 Tabla", "📊 Gráficos"])
 
 with tab1:
-    st.dataframe(
-        res[["titulo", "artista", "genero", "anio"]].rename(
-            columns={"titulo": "Título", "artista": "Artista", "genero": "Género", "anio": "Año"}
-        ),
-        use_container_width=True,
-        hide_index=True,
-    )
+    if res.empty:
+        st.warning("No se encontraron canciones con los filtros seleccionados.")
+    else:
+        with st.container(border=True):
+            st.dataframe(
+                res[["titulo", "artista", "genero", "anio"]].rename(
+                    columns={
+                        "titulo": "Título",
+                        "artista": "Artista",
+                        "genero": "Género",
+                        "anio": "Año",
+                    }
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
 
 with tab2:
     if res.empty:
-        st.warning("No hay datos con esos filtros.")
+        st.warning("No hay datos con esos filtros para mostrar gráficos.")
     else:
         izq, der = st.columns(2)
+
         with izq:
-            st.subheader("Canciones por género")
-            st.bar_chart(res["genero"].value_counts())
+            with st.container(border=True):
+                st.subheader("Canciones por género")
+                st.bar_chart(res["genero"].value_counts())
+
         with der:
-            st.subheader("Canciones por década")
-            st.bar_chart(res["decada"].value_counts().sort_index())
-        st.subheader("Artistas con más canciones")
-        st.bar_chart(res["artista"].value_counts().head(10))
-        
+            with st.container(border=True):
+                st.subheader("Canciones por década")
+                if "decada" in res.columns:
+                    st.bar_chart(res["decada"].value_counts().sort_index())
+                else:
+                    decadas = (res["anio"] // 10) * 10
+                    st.bar_chart(decadas.value_counts().sort_index())
+
+        with st.container(border=True):
+            st.subheader("Artistas con más canciones")
+            st.bar_chart(res["artista"].value_counts().head(10))
