@@ -64,6 +64,18 @@ st.divider()
 # PESTAÑAS: TABLA Y GRÁFICOS
 # ---------------------------------
 
+def barras(conteo, color_unico, un_color_por_barra=True):
+    """Dibuja barras. Si un_color_por_barra es True, cada categoría tiene su color."""
+    tabla = conteo.rename_axis("categoria").reset_index(name="canciones")
+    tabla["categoria"] = tabla["categoria"].astype(str)
+    st.bar_chart(
+        tabla,
+        x="categoria",
+        y="canciones",
+        color="categoria" if un_color_por_barra else color_unico,
+    )
+
+
 tab1, tab2 = st.tabs(["📋 Tabla", "📊 Gráficos"])
 
 with tab1:
@@ -88,22 +100,43 @@ with tab2:
     if res.empty:
         st.warning("No hay datos con esos filtros para mostrar gráficos.")
     else:
+        # Color que se usa solo si desactivas "un color por barra"
+        COLOR_BASE = "#FF4B4B"
+
+        # ----- Colores editables de los 3 gráficos que ya existían -----
+        with st.expander("🎨 Personalizar colores de los gráficos"):
+            multicolor = st.checkbox("Un color diferente por barra", value=True)
+            c1, c2, c3 = st.columns(3)
+            color_genero = c1.color_picker(
+                "Por género", COLOR_BASE, key="color_genero", disabled=multicolor
+            )
+            color_decada = c2.color_picker(
+                "Por década", COLOR_BASE, key="color_decada", disabled=multicolor
+            )
+            color_artistas = c3.color_picker(
+                "Artistas", COLOR_BASE, key="color_artistas", disabled=multicolor
+            )
+
         izq, der = st.columns(2)
 
         with izq:
             with st.container(border=True):
                 st.subheader("Canciones por género")
-                st.bar_chart(res["genero"].value_counts())
+                barras(res["genero"].value_counts(), color_genero, multicolor)
 
         with der:
             with st.container(border=True):
                 st.subheader("Canciones por década")
                 if "decada" in res.columns:
-                    st.bar_chart(res["decada"].value_counts().sort_index())
+                    barras(
+                        res["decada"].value_counts().sort_index(),
+                        color_decada,
+                        multicolor,
+                    )
                 else:
                     decadas = (res["anio"] // 10) * 10
-                    st.bar_chart(decadas.value_counts().sort_index())
+                    barras(decadas.value_counts().sort_index(), color_decada, multicolor)
 
         with st.container(border=True):
             st.subheader("Artistas con más canciones")
-            st.bar_chart(res["artista"].value_counts().head(10))
+            barras(res["artista"].value_counts().head(10), color_artistas, multicolor)
